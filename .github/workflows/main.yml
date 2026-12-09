@@ -1,0 +1,33 @@
+name: Build CBT-SPENSA-EXAM Android APK
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17a
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK & Gradle
+        uses: android-actions/setup-android@v3
+
+      - name: Build Release APK
+        working-directory: android-apk
+        run: |
+          gradle assembleRelease --no-daemon
+
+      - name: Upload CBT-SPENSA-EXAM.apk Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CBT-SPENSA-EXAM-Android-APK
+          path: android-apk/app/build/outputs/apk/release/*.apk
